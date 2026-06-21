@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <title>AetherEnhance Extension — Browser Quality Bypass</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <link rel="icon" type="image/png" href="images/image.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --b: #050505;
+      --w: #ffffff;
+      --a: #A0D8EF;
+      --tt-red: #fe2c55;
+      --tt-cyan: #20d5ec;
+      --g: rgba(255,255,255,0.02);
+      --gl: rgba(160,216,239,0.08);
+      --text-main: #fafafa;
+      --text-sub: #71717a;
+      --nav-bg: rgba(5,5,5,0.8);
+      --border: rgba(255,255,255,0.08);
+      --card-bg: rgba(255,255,255,0.02);
+      --btn-bg: #ffffff;
+      --btn-text: #050505;
+      --mesh-opacity: 1;
+      --logo-color: #ffffff;
+      --bg-arch-opacity: 0;
+      --body-bg: #050505;
+    }
+
+    [data-theme="light"] {
+      --b: #f8fafc;
+      --w: #050505;
+      --a: #2563eb;
+      --g: rgba(0,0,0,0.01);
+      --gl: rgba(37,99,235,0.06);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --nav-bg: rgba(248,250,252,0.85);
+      --border: rgba(0,0,0,0.06);
+      --card-bg: rgba(255,255,255,0.7);
+      --btn-bg: #0f172a;
+      --btn-text: #ffffff;
+      --mesh-opacity: 0.15;
+      --logo-color: #0f172a;
+      --bg-arch-opacity: 1;
+      --body-bg: #f8fafc;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+    body {
+      background-color: var(--body-bg);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      transition: background-color 0.5s ease, color 0.5s ease;
+      position: relative;
+    }
+
+    .bg-arch {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--bg-arch-opacity);
+      transition: opacity 0.6s ease;
+      background: 
+        radial-gradient(ellipse 90% 70% at 50% 0%, #e0e7ff 0%, transparent 55%),
+        radial-gradient(ellipse 70% 55% at 25% 100%, #c7d2fe 0%, transparent 50%),
+        radial-gradient(ellipse 70% 55% at 75% 100%, #ddd6fe 0%, transparent 50%),
+        radial-gradient(ellipse 60% 50% at 50% 50%, #f1f5f9 0%, transparent 60%);
+      background-blend-mode: soft-light;
+    }
+
+    .mesh-gradient {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: 
+        radial-gradient(at 0% 0%, var(--gl) 0px, transparent 40%),
+        radial-gradient(at 100% 0%, rgba(160,216,239,0.03) 0px, transparent 30%);
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--mesh-opacity);
+      transition: opacity 0.5s ease;
+    }
+
+    .mono { font-family: 'Geist Mono', monospace; }
+    .blue { color: var(--a); }
+
+    /* ── HEADER ── */
+    header {
+      height: 72px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--nav-bg);
+      transition: background-color 0.5s ease, border-color 0.5s ease;
+    }
+
+    .logo-icon-wrap {
+      width: 28px;
+      height: 28px;
+      background: var(--w);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--b);
+      font-weight: 800;
+      font-family: 'Geist Mono', monospace;
+      transition: background 0.5s, color 0.5s;
+      flex-shrink: 0;
+    }
+
+    /* ── MOBILE MENU ── */
+    #mobile-menu {
+      position: fixed;
+      top: 0; right: 0;
+      width: 100%; height: 100vh;
+      background: var(--b);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .mobile-nav-link {
+      font-family: 'Geist Mono', monospace;
+      font-size: 22px;
+      letter-spacing: 0.15em;
+      color: var(--text-sub);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .mobile-nav-link:hover { color: var(--text-main); }
+
+    /* ── CARDS ── */
+    .premium-item-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: all 0.4s cubic-bezier(0.2, 0, 0.2, 1);
+      backdrop-filter: blur(8px);
+    }
+
+    .premium-item-box:hover {
+      border-color: var(--a);
+      background: rgba(160,216,239,0.08);
+    }
+
+    .browser-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .browser-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--tt-red), var(--tt-cyan));
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .browser-card:hover::before { opacity: 1; }
+    .browser-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    /* ── BUTTONS ── */
+    .btn-high-end {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .btn-high-end:hover {
+      transform: translateY(-2px);
+      filter: brightness(0.95);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    .btn-chrome { background: #4285f4; color: white; }
+    .btn-chrome:hover { background: #3367d6; filter: none; }
+
+    .btn-tiktok-red { background: var(--tt-red); color: white; }
+    .btn-tiktok-red:hover { filter: brightness(1.1); }
+
+    .btn-webstudio {
+      background: transparent;
+      border: 2px solid var(--a);
+      color: var(--a);
+    }
+    .btn-webstudio:hover { background: rgba(160,216,239,0.1); filter: none; }
+
+    /* ── THEME TOGGLE ── */
+    .theme-toggle {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-sub);
+      transition: all 0.3s ease;
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--a);
+      color: var(--text-main);
+      background: rgba(160,216,239,0.18);
+    }
+
+    /* ── COMPONENTS ── */
+    .pulse-dot {
+      width: 8px; height: 8px;
+      background: var(--tt-red);
+      border-radius: 50%;
+      box-shadow: 0 0 15px var(--tt-red);
+      animation: pulse 2.5s infinite;
+    }
+
+    .step-number {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Geist Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--a);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    .feature-icon-circle {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+
+    .fc:hover .feature-icon-circle {
+      background: var(--tt-red);
+      border-color: var(--tt-red);
+      color: white;
+    }
+
+    .coming-soon-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--tt-red);
+      font-family: 'Geist Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 0.1em;
+      color: var(--tt-red);
+      background: rgba(254,44,85,0.05);
+    }
+
+    .version-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: rgba(254,44,85,0.08);
+      border: 1px solid rgba(254,44,85,0.2);
+      font-family: 'Geist Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--tt-red);
+    }
+
+    /* ── TABS ── */
+    .tab-trigger {
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--text-sub);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      width: 100%;
+      text-align: left;
+      backdrop-filter: blur(4px);
+    }
+
+    .tab-trigger.active {
+      background: var(--w);
+      color: var(--b);
+      border-color: var(--w);
+      font-weight: 600;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+    .architect-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    /* ── DIVIDER ── */
+    .divider-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      width: 100%;
+      margin: 4rem 0;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes pulse { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Base reveal states */
+    .reveal-up, .reveal-y, .reveal-left, .reveal-right, .reveal-drop, .reveal-scale, .reveal-fade {
+      opacity: 0;
+    }
+    .reveal-up { transform: translateY(20px); }
+    .reveal-y { transform: translateY(12px); }
+    .reveal-left { transform: translateX(-20px); }
+    .reveal-right { transform: translateX(20px); }
+    .reveal-drop { transform: translateY(-16px) scale(0.96); }
+    .reveal-scale { transform: scale(0.95); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      header { height: 60px; padding: 0 8px; }
+      .btn-high-end { padding: 12px 20px; font-size: 13px; }
+      .browser-card { padding: 24px 16px; }
+      .premium-item-box { padding: 20px 16px !important; border-radius: 16px; }
+      .step-number { width: 40px; height: 40px; font-size: 16px; }
+      .feature-icon-circle { width: 40px; height: 40px; }
+      h1 { font-size: 2.5rem !important; }
+      h2 { font-size: 1.8rem !important; }
+      h3 { font-size: 1.2rem !important; }
+      .text-5xl { font-size: 2rem !important; }
+      .text-4xl { font-size: 1.6rem !important; }
+      .text-2xl { font-size: 1.3rem !important; }
+      .text-lg { font-size: 0.95rem !important; }
+      .mb-32 { margin-bottom: 3rem !important; }
+      .mb-64 { margin-bottom: 4rem !important; }
+      .p-12 { padding: 1.5rem !important; }
+      .p-20 { padding: 2rem !important; }
+      .pt-44 { padding-top: 5rem !important; }
+      .gap-12 { gap: 1.5rem !important; }
+      .gap-16 { gap: 2rem !important; }
+      .divider-line { margin: 2.5rem 0; }
+
+      /* Architect mobile fix */
+      .md\:col-span-4 { grid-column: span 12 !important; }
+      .md\:col-span-8 { grid-column: span 12 !important; }
+      .border-r { border-right: none !important; border-bottom: 1px solid var(--border); }
+      .min-h-\[450px\] { min-height: auto !important; }
+    }
+
+    @media (max-width: 480px) {
+      main { padding-left: 12px; padding-right: 12px; }
+      h1 { font-size: 2rem !important; line-height: 1.15 !important; }
+      h2 { font-size: 1.5rem !important; }
+      .btn-high-end { padding: 10px 16px; font-size: 12px; width: 100%; }
+      .browser-card { padding: 20px 12px; }
+      .step-number { width: 36px; height: 36px; font-size: 14px; border-radius: 10px; }
+      .feature-icon-circle { width: 36px; height: 36px; border-radius: 10px; }
+      .fc .flex { flex-direction: column !important; align-items: center !important; text-align: center !important; }
+      .architect-image { max-height: 250px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Backgrounds -->
+<div class="bg-arch"></div>
+<div class="mesh-gradient"></div>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <button id="close-menu" class="absolute top-8 right-6 p-2 text-zinc-500 hover:text-current transition-colors">
+    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+  </button>
+  <a href="index.html" class="mobile-nav-link" onclick="toggleMenu(false)">HOME</a>
+  <a href="https://aetherpatcher-v1.vercel.app/index.html" class="mobile-nav-link" onclick="toggleMenu(false)">WEB STUDIO</a>
+  <a href="#features" class="mobile-nav-link" onclick="toggleMenu(false)">FEATURES</a>
+  <a href="#architects" class="mobile-nav-link" onclick="toggleMenu(false)">ARCHITECTS</a>
+  <div class="mt-8">
+    <a href="#install" class="btn-high-end btn-chrome" onclick="toggleMenu(false)">ADD TO CHROME</a>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="fixed top-0 left-0 w-full z-50">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 h-full flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-3 no-underline">
+      <div class="logo-icon-wrap">◈</div>
+      <div class="flex flex-col">
+        <span class="mono font-bold text-[10px] md:text-xs tracking-tighter uppercase" style="color: var(--w); transition: color 0.5s ease;">AetherEnhance</span>
+        <span class="text-[7px] md:text-[9px] uppercase tracking-[0.2em] font-bold" style="color: var(--text-sub);">Extension</span>
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden md:flex gap-8 mono text-[11px] tracking-[0.15em] font-bold items-center" style="color: var(--text-sub);">
+      <a href="index.html" class="hover:text-main transition-colors">HOME</a>
+      <a href="https://aetherpatcher-v1.vercel.app/index.html" class="hover:text-main transition-colors">WEB STUDIO</a>
+      <a href="#features" class="hover:text-main transition-colors">FEATURES</a>
+      <a href="#architects" class="hover:text-main transition-colors">ARCHITECTS</a>
+      <button class="theme-toggle ml-4" id="theme-btn" title="Switch Bright/Dark Mode">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+        </svg>
+        <svg class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile: Theme + Hamburger -->
+    <div class="flex items-center gap-2 md:hidden">
+      <button class="theme-toggle" id="theme-btn-mobile" title="Switch Bright/Dark Mode" style="width:36px;height:36px;">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+        </svg>
+        <svg class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+      <button id="menu-trigger" class="p-2 text-zinc-500 hover:text-current transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 pt-28 md:pt-44 pb-16 md:pb-24">
+  
+  <!-- Hero -->
+  <section class="max-w-5xl mx-auto mb-20 md:mb-32 text-center flex flex-col items-center">
+    <div class="flex items-center gap-3 mb-6 md:mb-8 reveal-fade">
+      <div class="pulse-dot"></div>
+      <span class="mono text-[10px] md:text-[11px] tracking-[0.3em] md:tracking-[0.4em] blue uppercase">Extension v2.5 • Chrome</span>
+    </div>
+
+    <h1 class="text-4xl md:text-[90px] font-semibold tracking-tighter leading-[1.15] md:leading-[0.9] mb-6 md:mb-8 reveal-fade">
+      QUALITY BYPASS<br>
+      <span class="opacity-50">IN YOUR BROWSER.</span>
+    </h1>
+
+    <p class="text-sm md:text-xl max-w-2xl mb-8 md:mb-12 leading-relaxed reveal-fade" style="color: var(--text-sub);">
+      Install the AetherEnhance extension and get <strong>instant bitrate unlocking</strong> on every TikTok video. One click, pure quality.
+    </p>
+
+    <div class="flex flex-col items-center gap-4 md:gap-5 reveal-fade">
+      <span class="version-badge">LATEST: v2.5.0</span>
+    </div>
+  </section>
+
+  <!-- Installation Section -->
+  <section id="install" class="max-w-4xl mx-auto mb-20 md:mb-32 reveal-fade">
+    <div class="mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.5em] uppercase mb-8 md:mb-12 text-center" style="color: var(--text-sub);">Install Extension</div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+      <!-- Chrome -->
+      <div class="browser-card">
+        <div class="w-12 h-12 md:w-16 md:h-16 mb-4 md:mb-6 flex items-center justify-center">
+          <svg class="w-10 h-10 md:w-14 md:h-14" viewBox="0 0 256 256" fill="none">
+            <circle cx="128" cy="128" r="120" fill="#4285f4" opacity="0.15"/>
+            <circle cx="128" cy="128" r="80" fill="#4285f4" opacity="0.2"/>
+            <circle cx="128" cy="128" r="45" fill="#4285f4"/>
+            <circle cx="100" cy="108" r="18" fill="white" opacity="0.9"/>
+            <path d="M128 83 L155 128 L128 173 L101 128 Z" fill="white"/>
+          </svg>
+        </div>
+        <h3 class="text-lg md:text-xl font-bold mb-2">Google Chrome</h3>
+        <p class="text-xs md:text-sm mb-4 md:mb-6" style="color: var(--text-sub);">Works on Chrome, Brave, Arc, Opera, and Edge browsers.</p>
+        <a href="https://chrome.google.com/webstore" target="_blank" class="btn-high-end btn-chrome w-full text-sm">
+          <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Add to Chrome
+        </a>
+      </div>
+
+      <!-- Use Website -->
+      <div class="browser-card">
+        <div class="w-12 h-12 md:w-16 md:h-16 mb-4 md:mb-6 flex items-center justify-center">
+          <svg class="w-10 h-10 md:w-14 md:h-14" viewBox="0 0 256 256" fill="none">
+            <rect x="28" y="48" width="200" height="160" rx="16" fill="var(--tt-red)" opacity="0.1"/>
+            <rect x="38" y="58" width="180" height="140" rx="12" fill="var(--tt-red)" opacity="0.15"/>
+            <circle cx="128" cy="128" r="40" fill="var(--tt-red)"/>
+            <polygon points="115,108 115,148 148,128" fill="white"/>
+          </svg>
+        </div>
+        <h3 class="text-lg md:text-xl font-bold mb-2">Web Studio</h3>
+        <p class="text-xs md:text-sm mb-4 md:mb-6" style="color: var(--text-sub);">No extension? Upload from your device, enhance on our servers, post to TikTok.</p>
+        <a href="https://aetherpatcher-v1.vercel.app/index.html" class="btn-high-end btn-tiktok-red w-full text-sm">
+          <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.03 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.9-.32-1.98-.23-2.81.33-.85.51-1.44 1.42-1.58 2.39-.16.81-.05 1.69.35 2.42.53.95 1.62 1.57 2.7 1.61.92.06 1.88-.21 2.62-.78.67-.54 1.06-1.39 1.07-2.25 0-4.55-.02-9.11-.05-13.66z"/></svg>
+          Open Web Studio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- Features -->
+  <section id="features" class="max-w-6xl mx-auto mb-20 md:mb-32">
+    <div class="mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.5em] uppercase mb-8 md:mb-12 text-center" style="color: var(--text-sub);">Extension Features</div>
+    
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+      <!-- Feature 1 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">◈ Video Enhancer</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Forces highest bitrate streams, strips artificial compression filters.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">⚡ Compressor</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Smart video compression that reduces file size while maintaining quality.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">↓ Video Downloader</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Download TikTok videos at maximum quality with a keyboard shortcut.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 4 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">⌇ Creator Analytics</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Real-time engagement rate and viral score overlaid on every video.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 5 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">⊞ Repost Manager</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Batch-fetch your repost history, filter by keyword, and delete.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 6 -->
+      <div class="premium-item-box p-5 md:p-8 fc reveal-fade">
+        <div class="flex items-start gap-3 md:gap-4">
+          <div class="feature-icon-circle">
+            <svg class="w-4 h-4 md:w-5 md:h-5 blue" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base md:text-lg font-semibold mb-1 md:mb-2">⊟ Auto Captions</h3>
+            <p class="text-xs md:text-sm leading-relaxed mb-2 md:mb-3" style="color: var(--text-sub);">Real-time speech recognition with caption overlay and transcript.</p>
+            <span class="coming-soon-badge">COMING SOON</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- Setup -->
+  <section class="max-w-4xl mx-auto mb-20 md:mb-32">
+    <div class="mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.5em] uppercase mb-8 md:mb-12 text-center" style="color: var(--text-sub);">Setup</div>
+    
+    <div class="space-y-4 md:space-y-6">
+      <div class="flex gap-4 md:gap-6 items-start reveal-fade">
+        <div class="step-number">01</div>
+        <div>
+          <h3 class="text-base md:text-xl font-bold mb-1 md:mb-2">Add to Chrome</h3>
+          <p class="text-xs md:text-sm" style="color: var(--text-sub);">Click the button above to install. Activates automatically on tiktok.com.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 md:gap-6 items-start reveal-fade">
+        <div class="step-number">02</div>
+        <div>
+          <h3 class="text-base md:text-xl font-bold mb-1 md:mb-2">Join Telegram</h3>
+          <p class="text-xs md:text-sm" style="color: var(--text-sub);">Open the popup, join group + channel. Two clicks. Features unlock instantly.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 md:gap-6 items-start reveal-fade">
+        <div class="step-number">03</div>
+        <div>
+          <h3 class="text-base md:text-xl font-bold mb-1 md:mb-2">Open TikTok</h3>
+          <p class="text-xs md:text-sm" style="color: var(--text-sub);">Every video plays at maximum quality. Toggle features in the floating panel.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-4 md:gap-6 items-start reveal-fade">
+        <div class="step-number">04</div>
+        <div>
+          <h3 class="text-base md:text-xl font-bold mb-1 md:mb-2">Or use Web Studio</h3>
+          <p class="text-xs md:text-sm" style="color: var(--text-sub);">On mobile? Use Web Studio to upload, enhance, and post from your browser.</p>
+          <a href="https://aetherpatcher-v1.vercel.app/index.html" class="btn-high-end mt-3 text-sm">Open Web Studio →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- Architects -->
+  <section id="architects" class="max-w-6xl mx-auto mb-20 md:mb-32 reveal-fade">
+    <div class="mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.5em] uppercase mb-8 md:mb-16" style="color: var(--text-sub);">The Architects</div>
+
+    <div class="premium-item-box overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <div class="md:col-span-4 p-6 md:p-8 border-r border-white/5 bg-white/[0.01]">
+          <div class="flex flex-row md:flex-col gap-3">
+            <button class="tab-trigger active flex-1 md:flex-none flex items-center justify-between" onclick="switchTab('kaizen')">
+              <span>KAIZEN</span>
+              <span class="text-[7px] md:text-[8px] opacity-50">DEV_01</span>
+            </button>
+            <button class="tab-trigger flex-1 md:flex-none flex items-center justify-between" onclick="switchTab('moonlight')">
+              <span>MOONLIGHT</span>
+              <span class="text-[7px] md:text-[8px] opacity-50">DEV_02</span>
+            </button>
+          </div>
+
+          <div class="mt-6 md:mt-12 p-4 md:p-6 border border-dashed border-white/10 rounded-xl">
+            <div class="mono text-[8px] md:text-[9px] mb-2 uppercase text-left" style="color: var(--text-sub);">System Status</div>
+            <div class="flex items-center gap-2">
+              <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
+              <span class="mono text-[9px] md:text-[10px]" style="color: var(--text-sub);">All Nodes Operational</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="md:col-span-8 p-6 md:p-10 lg:p-16 text-left min-h-[300px] md:min-h-[450px]">
+          <div id="kaizen" class="tab-content active">
+            <div class="flex flex-col lg:flex-row gap-6 md:gap-12 items-center">
+              <div class="flex-1">
+                <h3 class="text-3xl md:text-5xl font-bold mb-4 md:mb-6 tracking-tighter">Kaizen</h3>
+                <p class="text-sm md:text-lg leading-relaxed mb-4 md:mb-8" style="color: var(--text-sub);">Specializing in high-bitrate aesthetics and technical motion design. Kaizen pushes the boundaries of server-side processing with complex, detail-rich compositions.</p>
+                <div class="px-3 py-2 md:px-4 md:py-2 bg-white/5 border border-white/10 rounded-md inline-block mono text-[9px] md:text-[10px] blue">MOTION_SPECIALIST</div>
+              </div>
+              <div class="w-full lg:w-64 aspect-square bg-zinc-900 rounded-2xl overflow-hidden border border-white/5 max-w-[200px] md:max-w-none">
+                <img src="images/Kaizen.png" alt="Kaizen" class="architect-image" onerror="this.style.display='none'">
+              </div>
+            </div>
+          </div>
+
+          <div id="moonlight" class="tab-content">
+            <div class="flex flex-col lg:flex-row gap-6 md:gap-12 items-center">
+              <div class="flex-1">
+                <h3 class="text-3xl md:text-5xl font-bold mb-4 md:mb-6 tracking-tighter">Moonlight</h3>
+                <p class="text-sm md:text-lg leading-relaxed mb-4 md:mb-8" style="color: var(--text-sub);">The system architect behind the Aether engine. Focused on "OLED-ready" blacks and hyper-sharp color grading that pops on mobile displays without losing texture.</p>
+                <div class="px-3 py-2 md:px-4 md:py-2 bg-white/5 border border-white/10 rounded-md inline-block mono text-[9px] md:text-[10px] blue">SYSTEM_ARCHITECT</div>
+              </div>
+              <div class="w-full lg:w-64 aspect-square bg-zinc-900 rounded-2xl overflow-hidden border border-white/5 max-w-[200px] md:max-w-none">
+                <img src="images/Moonlight.png" alt="Moonlight" class="architect-image" onerror="this.style.display='none'">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider-line"></div>
+
+  <!-- Web Studio CTA -->
+  <section class="max-w-3xl mx-auto mb-20 md:mb-32 reveal-fade">
+    <div class="premium-item-box p-8 md:p-12 lg:p-20 text-center">
+      <div class="mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.5em] uppercase mb-4 md:mb-6" style="color: var(--text-sub);">Prefer No Extension?</div>
+      <h2 class="text-2xl md:text-5xl font-bold tracking-tighter mb-4 md:mb-6">Use the Web Studio</h2>
+      <p class="text-sm md:text-base max-w-lg mx-auto mb-6 md:mb-10" style="color: var(--text-sub);">
+        Upload directly from your device, enhance on our servers, and post to TikTok — all from your browser. No install required.
+      </p>
+      <a href="https://aetherpatcher-v1.vercel.app/index.html" class="btn-high-end btn-tiktok-red px-8 md:px-12 py-3 md:py-4 text-sm md:text-lg">
+        OPEN WEB STUDIO →
+      </a>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="max-w-2xl mx-auto py-10 md:py-16 text-center reveal-fade premium-item-box">
+    <h2 class="text-3xl md:text-5xl font-bold tracking-tighter mb-3 md:mb-4 leading-none">Install & Ascend.</h2>
+    <p class="mb-6 md:mb-8 text-sm md:text-base font-light" style="color: var(--text-sub);">Bypass limits. Own your quality.</p>
+    <a href="#install" class="btn-high-end btn-chrome px-8 md:px-12 py-3 md:py-4">ADD TO CHROME</a>
+  </section>
+</main>
+
+<footer class="border-t py-8 md:py-12" style="border-color: var(--border);">
+  <div class="max-w-7xl mx-auto px-4 md:px-6 text-center">
+    <div class="mono text-[8px] md:text-[9px] tracking-[0.2em] md:tracking-[0.3em] uppercase" style="color: var(--text-sub);">
+      © 2026 AETHERENHANCE. EXTENSION v2.5
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    const g = gsap;
+    g.registerPlugin(ScrollTrigger);
+
+    // ═══════════════════════════════
+    // THEME TOGGLE
+    // ═══════════════════════════════
+    const themeBtns = document.querySelectorAll('#theme-btn, #theme-btn-mobile');
+    let isDark = localStorage.getItem('aether-theme') === null ? true : localStorage.getItem('aether-theme') === 'dark';
+
+    function setThemeUI(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      themeBtns.forEach(btn => {
+        const sun = btn.querySelector('svg:first-of-type');
+        const moon = btn.querySelector('svg:last-of-type');
+        if (dark) {
+          if(sun) { sun.style.display = 'block'; sun.removeAttribute('hidden'); }
+          if(moon) { moon.style.display = 'none'; moon.setAttribute('hidden', ''); }
+        } else {
+          if(sun) { sun.style.display = 'none'; sun.setAttribute('hidden', ''); }
+          if(moon) { moon.style.display = 'block'; moon.removeAttribute('hidden'); }
+        }
+      });
+      localStorage.setItem('aether-theme', dark ? 'dark' : 'light');
+    }
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        isDark = !isDark;
+        setThemeUI(isDark);
+      });
+    });
+
+    setThemeUI(isDark);
+
+    // ═══════════════════════════════
+    // MOBILE MENU
+    // ═══════════════════════════════
+    const menu = document.getElementById('mobile-menu');
+    const trigger = document.getElementById('menu-trigger');
+    const closeBtn = document.getElementById('close-menu');
+
+    window.toggleMenu = (open) => {
+      if (open) {
+        menu.style.display = 'flex';
+        g.fromTo(menu, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" });
+        g.fromTo(".mobile-nav-link", { opacity: 0, y: 10 }, { opacity: 1, y: 0, stagger: 0.05, delay: 0.05 });
+        document.body.style.overflow = 'hidden';
+      } else {
+        g.to(menu, {
+          opacity: 0, duration: 0.15, ease: "power2.in",
+          onComplete: () => { menu.style.display = 'none'; document.body.style.overflow = 'auto'; }
+        });
+      }
+    };
+
+    trigger.addEventListener('click', () => toggleMenu(true));
+    closeBtn.addEventListener('click', () => toggleMenu(false));
+
+    // ═══════════════════════════════
+    // ARCHITECT TABS
+    // ═══════════════════════════════
+    window.switchTab = (id) => {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-trigger').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-trigger').forEach(btn => {
+        if(btn.getAttribute('onclick').includes(id)) btn.classList.add('active');
+      });
+    };
+
+    // ═══════════════════════════════
+    // SMOOTH FADE-IN ANIMATIONS (mobile-friendly)
+    // ═══════════════════════════════
+    
+    // Hero — quick stagger
+    const tl = g.timeline({ defaults: { ease: "power2.out", duration: 0.4 }});
+    tl.to(".reveal-fade", { opacity: 1, stagger: 0.05, delay: 0.05 });
+    tl.to(".reveal-y", { opacity: 1, y: 0, stagger: 0.05 }, "-=0.2");
+
+    // All fade-in elements — smooth 0.4s with toggleActions for replay
+    g.utils.toArray('.reveal-fade, .reveal-up, .reveal-scale, .reveal-drop').forEach(el => {
+      g.to(el, {
+        scrollTrigger: { trigger: el, start: "top 92%", toggleActions: "play none none reverse" },
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.4,
+        ease: "power2.out"
+      });
+    });
+
+    // Feature cards — quick stagger
+    g.utils.toArray('.fc').forEach((el, i) => {
+      g.fromTo(el,
+        { opacity: 0, y: 12 },
+        {
+          scrollTrigger: { trigger: el, start: "top 94%", toggleActions: "play none none reverse" },
+          opacity: 1,
+          y: 0,
+          duration: 0.3,
+          delay: i * 0.04,
+          ease: "power2.out"
+        }
+      );
+    });
+
+  })();
+</script>
+</body>
+</html>
